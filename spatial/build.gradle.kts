@@ -30,13 +30,18 @@ neoForge {
         enable()
     }
 
+    mods.register("spatial") {
+        this.modSourceSets.add(sourceSets.main.get())
+        this.modSourceSets.add(sourceSets.test.get())
+    }
+
     runs.register("gameTestServer") {
         this.type = "gameTestServer"
         gameDirectory.set(file("runs/gametest"))
 
         systemProperty("neoforge.enabledGameTestNamespaces", "spatial")
 
-        this.sourceSet = sourceSets.test
+        this.sourceSet = sourceSets.test.get()
     }
 }
 
