@@ -24,7 +24,45 @@ java {
 }
 
 neoForge {
-    neoFormVersion = neoforged.versions.neoform
+    version = neoforged.versions.neoforge.get()
+
+    unitTest {
+        enable()
+    }
+
+    runs.register("gameTestServer") {
+        this.type = "gameTestServer"
+        gameDirectory.set(file("runs/gametest"))
+
+        systemProperty("neoforge.enabledGameTestNamespaces", "spatial")
+
+        this.sourceSet = sourceSets.test
+    }
+}
+
+dependencies {
+    testImplementation(neoforged.testframework)
+
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.3")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.withType<Test> {
+    useJUnitPlatform()
+}
+
+tasks.withType<ProcessResources>().configureEach {
+    val replaceProperties: Map<String, Any> = mapOf(
+        "minecraft_version" to mojang.versions.minecraft.get(),
+        "neo_version_range" to neoforged.versions.neoforgeRange.get(),
+        "minecraft_version_range" to mojang.versions.minecraftRange.get(),
+        "loader_version_range" to "[1,)"
+    )
+
+    inputs.properties(replaceProperties)
+    filesMatching("META-INF/neoforge.mods.toml") {
+        expand(replaceProperties)
+    }
 }
 
 tasks.withType<Jar> {

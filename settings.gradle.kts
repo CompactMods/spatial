@@ -1,33 +1,10 @@
 rootProject.name = "spatial"
 
 dependencyResolutionManagement {
-    versionCatalogs.create("neoforged") {
-        version("neoform", "1.21.1-20240808.144430")
-        version("mdg", "2.0.42-beta")
-        version("neoforge", "21.1.73")
-        version("neoforgeRange") {
-            require("[21.1, 21.2)")
-            prefer("21.1.73")
-        }
-
-        plugin("moddev", "net.neoforged.moddev")
-            .versionRef("mdg")
-
-        library("neoforge", "net.neoforged", "neoforge")
-            .versionRef("neoforge")
-
-        library("testframework", "net.neoforged", "testframework")
-            .versionRef("neoforge")
-    }
-
-    versionCatalogs.create("mojang") {
-        version("minecraft", "1.21.1")
-        version("minecraftRange") {
-            this.require("[1.20.1, 1.22)")
-            this.prefer("1.21.1")
-        }
-    }
+    addVersionCatalog(this, "neoforged")
+    addVersionCatalog(this, "mojang")
 }
+
 
 pluginManagement {
     repositories {
@@ -57,4 +34,9 @@ plugins {
 }
 
 include("spatial")
-include("spatial-neoforge")
+
+fun addVersionCatalog(dependencyResolutionManagement: DependencyResolutionManagement, name: String) {
+    dependencyResolutionManagement.versionCatalogs.create(name) {
+        from(files("./gradle/$name.versions.toml"))
+    }
+}
