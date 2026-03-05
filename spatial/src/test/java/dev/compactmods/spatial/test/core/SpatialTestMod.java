@@ -22,14 +22,12 @@ public class SpatialTestMod {
 
         final var config = FrameworkConfiguration
                 .builder(ResourceLocation.fromNamespaceAndPath(SpatialTestMod.MOD_ID, "tests"))
-                .enable(Feature.GAMETEST)
                 .enable(Feature.MAGIC_ANNOTATIONS)
-                .enable(Feature.SUMMARY_DUMP)
                 .build();
 
         var fw = config.create();
-        fw.collectTests(container);
         fw.init(modBus, container);
+        fw.collectTests(container);
     }
 
     @OnInit

@@ -17,14 +17,14 @@ public abstract class AABBAligner {
     /**
      * How large the AABB instance to be aligned is.
      */
-    protected final Vector3d size;
+    protected final Vector3dc size;
 
     /**
      * Where the center of the AABB instance will be after alignment.
      */
     protected Vector3d center;
 
-    private AABBAligner(Vector3d center, Vector3d size) {
+    private AABBAligner(Vector3d center, Vector3dc size) {
         this.size = size;
         this.center = center;
     }
@@ -38,17 +38,17 @@ public abstract class AABBAligner {
     }
 
     public AABB align() {
-        return AABB.ofSize(VectorUtils.convert3d(center), size.x, size.y, size.z);
+        return AABB.ofSize(VectorUtils.convert3d(center), size.x(), size.y(), size.z());
     }
 
     public static AABB center(AABB source, Vec3 center) {
         final var size = AABBHelper.sizeOf(source);
-        return AABB.ofSize(center, size.x, size.y, size.z);
+        return AABB.ofSize(center, size.x(), size.y(), size.z());
     }
 
     public static AABB center(AABB source, Vector3dc center) {
         final var size = AABBHelper.sizeOf(source);
-        return AABB.ofSize(VectorUtils.convert3d(center), size.x, size.y, size.z);
+        return AABB.ofSize(VectorUtils.convert3d(center), size.x(), size.y(), size.z());
     }
 
     public static AABB floor(AABB source, AABB within) {
@@ -79,13 +79,13 @@ public abstract class AABBAligner {
          */
         private final AABB targetBoundaries;
 
-        private Bounded(AABB outerBounds, Vector3d center, Vector3d size) {
+        private Bounded(AABB outerBounds, Vector3d center, Vector3dc size) {
             super(center, size);
             this.targetBoundaries = outerBounds;
         }
 
         /**
-         * Changes the center point of the AABB to the centerpoint of the boundaries.
+         * Changes the center vector3d of the AABB to the centerpoint of the boundaries.
          *
          * @return Aligner instance, for chaining
          */
@@ -95,7 +95,7 @@ public abstract class AABBAligner {
         }
 
         /**
-         * Changes the center point of the AABB to an exact location.
+         * Changes the center vector3d of the AABB to an exact location.
          * Must be within the outer boundaries.
          *
          * @param center The position to align on.
@@ -107,7 +107,7 @@ public abstract class AABBAligner {
         }
 
         /**
-         * Changes the center point of the AABB to an exact location.
+         * Changes the center vector3d of the AABB to an exact location.
          * Must be within the outer boundaries.
          *
          * @param center The position to align on.
@@ -121,9 +121,10 @@ public abstract class AABBAligner {
 
         public AABBAligner.Bounded normalize() {
             final var corner = new Vector3d();
+            final var offset = new Vector3d(size).mul(0.5d);
             corner.sub(AABBHelper.minCorner(targetBoundaries))
                 .negate()
-                .add(new Vector3d(size.x / 2, size.y / 2, size.z / 2));
+                .add(offset);
 
             return this.center(corner);
         }
@@ -139,7 +140,7 @@ public abstract class AABBAligner {
             var outerEdge = DirectionalMath.directionalEdge(direction, targetBoundaries);
             var targetPoint = DirectionalMath.directionalEdge(direction, center, size);
 
-            var offset = outerEdge.sub(targetPoint);
+            var offset = new Vector3d(outerEdge).sub(targetPoint);
             center.add(offset);
 
             return this;
@@ -162,7 +163,7 @@ public abstract class AABBAligner {
         }
 
         /**
-         * Sets the center point to the center of a given block position.
+         * Sets the center vector3d to the center of a given block position.
          *
          * @param center The block position to center on.
          * @return The aligner, for chaining.

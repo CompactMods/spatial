@@ -1,6 +1,9 @@
 package dev.compactmods.spatial.test.util;
 
 import dev.compactmods.spatial.random.RandomSourceExtras;
+import dev.compactmods.spatial.test.gametest.util.GameTestHelperHelper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;

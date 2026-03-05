@@ -38,17 +38,17 @@ public class AABBHelperTests {
         final var random = RandomSource.create();
 
         return Stream.concat(
-                        RandomSourceExtras.randomVec3Stream(random).limit(10),
+                RandomSourceExtras.randomVec3Stream(random).limit(10),
 
-                        // Ensure at least one negative and one positive bound are part of the test
-                        Stream.of(
-                                Vec3.ZERO.subtract(-3, -2, 5),
-                                Vec3.ZERO.add(2, 5, 1)
-                        )
-                ).map(randomOffset -> DynamicTest.dynamicTest(
-                        "normalize_boundaries_%s".formatted(randomOffset.toString()),
-                        () -> normalizeIntoBoundaries(randomOffset)
-                ));
+                // Ensure at least one negative and one positive bound are part of the test
+                Stream.of(
+                        Vec3.ZERO.subtract(-3, -2, 5),
+                        Vec3.ZERO.add(2, 5, 1)
+                )
+        ).map(randomOffset -> DynamicTest.dynamicTest(
+                "normalize_boundaries_%s".formatted(randomOffset.toString()),
+                () -> normalizeIntoBoundaries(randomOffset)
+        ));
     }
 
     private static void normalizeIntoBoundaries(Vec3 randomOffset) {
@@ -63,4 +63,6 @@ public class AABBHelperTests {
         MCAssertions.assertVec3Equals(AABBHelper.minCorner(bounds), AABBHelper.minCorner(after));
         Assertions.assertEquals(5, after.getYsize(), "AABB size was modified; should have remained the same.");
     }
+
+
 }
